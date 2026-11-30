@@ -788,11 +788,11 @@
         portActive: "#FFAA33",
         portConnecting: "#FFAA33",
         minimapBg: "rgba(24,24,27,0.85)",       // Zinc-900, translucent
-        minimapBorder: "#3F3F46",               // Zinc-700
+``        minimapBorder: "#3F3F46",               // Zinc-700 (surface/700)
         minimapNode: "#71717A",                 // Zinc-500
         minimapSelectedNode: "#22D3EE",
         minimapLink: "rgba(255,255,255,0.35)",
-        minimapViewport: "#FFFFFF",
+        minimapViewport: "#22D3EE",             // Cyan-400 (primary/color)
         minimapViewportFill: "rgba(255,255,255,0.08)",
     },
 
@@ -862,6 +862,7 @@
         graphcanvas.node_title_color = palette.textPrimary;
         graphcanvas.default_link_color = palette.link;
 
+        graphcanvas.minimap_radius = 8;
         graphcanvas.minimap_bg_color = palette.minimapBg;
         graphcanvas.minimap_border_color = palette.minimapBorder;
         graphcanvas.minimap_node_color = palette.minimapNode;
@@ -8753,7 +8754,8 @@ LGraphNode.prototype.executeAction = function(action)
 
         ctx.save();
         ctx.beginPath();
-        ctx.roundRect(rect[0], rect[1], rect[2], rect[3], this.minimap_radius);
+        //+0.5 so the 1px border falls on a pixel instead of being blurred over two
+        ctx.roundRect(rect[0] + 0.5, rect[1] + 0.5, rect[2] - 1, rect[3] - 1, this.minimap_radius);
         ctx.fillStyle = this.minimap_bg_color;
         ctx.fill();
         ctx.lineWidth = 1;
@@ -8802,10 +8804,11 @@ LGraphNode.prototype.executeAction = function(action)
         }
 
         var visible = this.ds.visible_area;
-        var view_x = visible[0] * scale + transform.x;
-        var view_y = visible[1] * scale + transform.y;
-        var view_width = visible[2] * scale;
-        var view_height = visible[3] * scale;
+        //rounded so the 1px border below stays sharp
+        var view_x = Math.round(visible[0] * scale + transform.x);
+        var view_y = Math.round(visible[1] * scale + transform.y);
+        var view_width = Math.round(visible[2] * scale);
+        var view_height = Math.round(visible[3] * scale);
         ctx.fillStyle = this.minimap_viewport_fill_color;
         ctx.fillRect(view_x, view_y, view_width, view_height);
         ctx.strokeStyle = this.minimap_viewport_color;
