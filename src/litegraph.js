@@ -788,7 +788,7 @@
         portActive: "#FFAA33",
         portConnecting: "#FFAA33",
         minimapBg: "rgba(24,24,27,0.85)",       // Zinc-900, translucent
-``        minimapBorder: "#3F3F46",               // Zinc-700 (surface/700)
+        minimapBorder: "#3F3F46",               // Zinc-700 (surface/700)
         minimapNode: "#71717A",                 // Zinc-500
         minimapSelectedNode: "#22D3EE",
         minimapLink: "rgba(255,255,255,0.35)",
