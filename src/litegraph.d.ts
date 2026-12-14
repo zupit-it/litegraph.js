@@ -945,6 +945,8 @@ export declare class LGraphNode {
     lock_tooltip?: string;
     edit_tooltip?: string;
     diagram_tooltip?: string;
+    /** Waterjade: second line drawn under the title, in the title bar */
+    subtitle?: string;
     /** Waterjade: extra title-bar badges, drawn right to left after (= to the left of) lock/pencil/diagram */
     badges?: {
         icon: Path2D;

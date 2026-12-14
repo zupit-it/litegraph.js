@@ -339,3 +339,52 @@ describe("minimap", () => {
         expect(graphCanvas.setDirty).toHaveBeenCalledWith(true, true);
     });
 });
+describe("waterjade node subtitle", () => {
+    let lg;
+    let ctx;
+    const TITLE_HEIGHT = 54;
+
+    beforeEach(() => {
+        jest.resetModules();
+        lg = require("./litegraph");
+        global.LiteGraph = lg.LiteGraph;
+        jest.isolateModules(() => {
+            new Function(
+                require("fs").readFileSync(
+                    require("path").join(__dirname, "nodes/waterjade.js"),
+                    "utf8"
+                )
+            ).call(global);
+        });
+        ctx = { fillText: jest.fn() };
+    });
+
+    afterEach(() => {
+        delete global.LiteGraph;
+    });
+
+    function drawTitle(subtitle) {
+        const node = lg.LiteGraph.createNode(
+            lg.LiteGraph.WaterjadeNodeTypes.NODE
+        );
+        node.title = "Junction 1";
+        node.subtitle = subtitle;
+        node.onDrawTitleText(ctx, TITLE_HEIGHT, node.size, 1, "13px Arial", false);
+    }
+
+    test("without a subtitle, only the title is drawn", () => {
+        drawTitle(undefined);
+        expect(ctx.fillText).toHaveBeenCalledTimes(1);
+        expect(ctx.fillText.mock.calls[0][0]).toBe("Junction 1");
+    });
+
+    test("with a subtitle, it is drawn under the title", () => {
+        drawTitle("Junction");
+        expect(ctx.fillText).toHaveBeenCalledTimes(2);
+        const [[title, , titleY], [subtitle, , subtitleY]] =
+            ctx.fillText.mock.calls;
+        expect(title).toBe("Junction 1");
+        expect(subtitle).toBe("Junction");
+        expect(subtitleY).toBeGreaterThan(titleY);
+    });
+});
