@@ -29760,6 +29760,8 @@ LiteGraph.registerNodeType("network/httprequest", HTTPRequestNode);
 //                   badge 8px left of the lock/pencil (or at the top-right
 //                   if neither is shown). Clicking it calls this function.
 //   - diagram_tooltip string shown when hovering it (none by default).
+//   - subtitle      string drawn under the title, in the title bar (none by
+//                   default: the title is then vertically centred).
 //   - badges        array of extra title-bar badges, laid out right to left
 //                   after the built-in ones: { icon: Path2D, viewbox?: number
 //                   (default 16), fill_rule?: "nonzero"|"evenodd", color?:
@@ -29907,6 +29909,9 @@ LiteGraph.registerNodeType("network/httprequest", HTTPRequestNode);
 
     var BADGE_SIZE = 30;
     var BADGE_GAP = 8;
+    // Vertical offsets (px) of the title and of the subtitle from the centred title baseline.
+    var SUBTITLE_TITLE_SHIFT = 7;
+    var SUBTITLE_SHIFT = 10;
 
     // Visible badges for a node, slot 0 = rightmost. Lock and pencil share
     // slot 0 (mutually exclusive); the diagram badge sits at their left.
@@ -30068,7 +30073,15 @@ LiteGraph.registerNodeType("network/httprequest", HTTPRequestNode);
                 : (this.constructor.title_text_color || LiteGraph.NODE_TITLE_COLOR);
             ctx.textAlign = "left";
             var x = this.icon ? titleH : 12;
-            ctx.fillText(title, x, LiteGraph.NODE_TITLE_TEXT_Y - titleH);
+            var baseline = LiteGraph.NODE_TITLE_TEXT_Y - titleH;
+            if (!this.subtitle) {
+                ctx.fillText(title, x, baseline);
+                return;
+            }
+            ctx.fillText(title, x, baseline - SUBTITLE_TITLE_SHIFT);
+            ctx.font = "normal " + LiteGraph.NODE_SUBTEXT_SIZE + "px Arial";
+            ctx.fillStyle = ZINC_300;
+            ctx.fillText(String(this.subtitle), x, baseline + SUBTITLE_SHIFT);
         };
         var prevForeground = prototype.onDrawForeground;
         prototype.onDrawForeground = function (ctx, gc, canvas) {
